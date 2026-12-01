@@ -7,3 +7,81 @@
 
 [build.environment]
   PYTHON_VERSION = "3.12"
+
+# Old or guessed addresses that people and search engines still ask for. None of these is a
+# page or a file today; each one goes to where its content now lives. A rule without "force"
+# only applies when no real file answers, so a future page at the same address wins.
+
+# There is no About page: the About section is on each language's home page.
+[[redirects]]
+  from = "/about"
+  to = "/#about"
+  status = 301
+
+[[redirects]]
+  from = "/fr/about"
+  to = "/fr/#about"
+  status = 301
+
+[[redirects]]
+  from = "/pt-br/about"
+  to = "/pt-br/#about"
+  status = 301
+
+# The continual-learning work is the Research page.
+[[redirects]]
+  from = "/continual-learning"
+  to = "/research/"
+  status = 301
+
+[[redirects]]
+  from = "/fr/continual-learning"
+  to = "/fr/research/"
+  status = 301
+
+[[redirects]]
+  from = "/pt-br/continual-learning"
+  to = "/pt-br/research/"
+  status = 301
+
+# The four Research pictures were PNG files under /v2-assets/ (September and early October
+# site) and then under /assets/ (late October); they are JPEG files under /assets/ now.
+[[redirects]]
+  from = "/v2-assets/use-medical-ai.png"
+  to = "/assets/use-medical-ai.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/v2-assets/use-fraud-detection.png"
+  to = "/assets/use-fraud-detection.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/v2-assets/use-edge-ai.png"
+  to = "/assets/use-edge-ai.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/v2-assets/use-robotics.png"
+  to = "/assets/use-robotics.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/assets/use-medical-ai.png"
+  to = "/assets/use-medical-ai.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/assets/use-fraud-detection.png"
+  to = "/assets/use-fraud-detection.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/assets/use-edge-ai.png"
+  to = "/assets/use-edge-ai.jpg"
+  status = 301
+
+[[redirects]]
+  from = "/assets/use-robotics.png"
+  to = "/assets/use-robotics.jpg"
+  status = 301
