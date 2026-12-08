@@ -505,16 +505,11 @@ details>p{font-size:14px;line-height:1.75;color:var(--muted);margin:0 30px 22px 
 #about.section{padding-bottom:48px}
 
 /* ===== Mila deck design language (Dec 2026) =====
-   Same navy/blue base, plus the deck's warm amber accent, amber-to-blue gradient words,
-   JetBrains Mono eyebrows with a sky bar, heavier tighter headlines, breathing dot mark,
-   and deeper 22px cards. Light page background is unchanged. */
-:root{--warm:#F5B971;--warm2:#F59E6B;--warm-ink:#B45309;--mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
+   Same navy/blue palette and light background. JetBrains Mono eyebrows with a sky bar,
+   heavier tighter headlines, breathing dot mark, deeper 22px cards, the deck's glowing
+   "thread" under the hero, and soft fade-up reveals as sections scroll in. */
+:root{--mono:'JetBrains Mono','SFMono-Regular',Consolas,monospace;
   --ease:cubic-bezier(.22,.7,.18,1);--card-shadow:0 24px 48px -28px rgba(14,20,32,.28),0 1px 0 rgba(255,255,255,.6) inset}
-
-/* 2. Gradient words: darker stops on white so large text stays above 3:1; deck stops on navy. */
-.grad{background:linear-gradient(90deg,var(--warm-ink) 0%,#D97706 28%,#2563EB 72%,var(--blue) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.on-dark .grad{background-image:linear-gradient(90deg,#F8D3A0 0%,var(--warm) 30%,#93C5FD 75%,#60A5FA 100%)}
-@media(forced-colors:active){.grad{background:none;color:CanvasText}}
 
 /* 3. Eyebrows: mono, uppercase, wide tracking, short sky bar in front (deck .kick). */
 .eyebrow{font-family:var(--mono);font-size:12.5px;font-weight:600;letter-spacing:.16em;display:flex;align-items:center;gap:12px}
@@ -550,7 +545,20 @@ details>p{font-size:14px;line-height:1.75;color:var(--muted);margin:0 30px 22px 
 .hero-demo{border-radius:22px;box-shadow:0 40px 80px -40px rgba(14,20,32,.55)}
 .chat-card{border-radius:16px}
 
-/* 1. Warm accent, used sparingly: founder rule and protected/kept tags. */
-.about-description{border-left-color:var(--warm)}
-.founder-name{color:var(--warm-ink);font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
-.band .chapter-number:before{background:linear-gradient(90deg,var(--warm),#60a5fa)}
+/* 7. The deck's opening thread, in blues: draws in, knots appear one by one, sparks travel along it. */
+.ms-thread{margin-top:40px;aspect-ratio:1112/120;pointer-events:none}
+.ms-thread svg{display:block;width:100%;height:100%;overflow:visible}
+.ms-thread .tp{fill:none;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,0,.2,1) .2s}
+.ms-thread .knot{opacity:0;transform:scale(.2);transform-box:fill-box;transform-origin:center;transition:opacity 1s cubic-bezier(.45,0,.2,1),transform 1.2s var(--ease)}
+.ms-thread .spark{opacity:0;transition:opacity 1.2s ease}
+.ms-thread.on .tp{stroke-dashoffset:0}
+.ms-thread.on .knot{opacity:1;transform:none}
+.ms-thread.on .k1{transition-delay:.6s}.ms-thread.on .k2{transition-delay:1s}.ms-thread.on .k3{transition-delay:1.4s}
+.ms-thread.on .spark{opacity:1;transition-delay:2.1s}
+.ms-thread+.hero-bottom{margin-top:0;border-top:0}
+@media(prefers-reduced-motion:reduce){.ms-thread .tp,.ms-thread .knot{transition:none}.ms-thread .spark{display:none}}
+@media(max-width:700px){.ms-thread{margin-top:28px}}
+
+/* 8. Deck-style builds: content fades up as it scrolls in (only when JS runs and motion is allowed). */
+.ms-reveal .section-head,.ms-reveal .card-row>*,.ms-reveal .research-teaser,.ms-reveal .about{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.45,0,.2,1) var(--rd,0s),transform 1.1s var(--ease) var(--rd,0s)}
+.ms-reveal .on.section-head,.ms-reveal .card-row>.on,.ms-reveal .research-teaser.on,.ms-reveal .about.on{opacity:1;transform:none}
