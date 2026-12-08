@@ -545,7 +545,7 @@ details>p{font-size:14px;line-height:1.75;color:var(--muted);margin:0 30px 22px 
 .hero-demo{border-radius:22px;box-shadow:0 40px 80px -40px rgba(14,20,32,.55)}
 .chat-card{border-radius:16px}
 
-/* 7. The deck's opening thread, in blues: draws in, knots appear one by one, sparks travel along it. */
+/* 7. The deck's opening thread, amber-gold to blue as in the deck: draws in, knots appear one by one, sparks travel along it. */
 .ms-thread{margin-top:40px;aspect-ratio:1112/120;pointer-events:none}
 .ms-thread svg{display:block;width:100%;height:100%;overflow:visible}
 .ms-thread .tp{fill:none;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;transition:stroke-dashoffset 2.6s cubic-bezier(.45,0,.2,1) .2s}
