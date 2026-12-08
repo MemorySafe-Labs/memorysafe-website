@@ -335,6 +335,97 @@ def seo(c,page,index=True):
     u=lambda pre:'https://memorysafe.ca'+pre+page
     return (f'<link rel="canonical" href="{u(c["prefix"])}"><link rel="alternate" hreflang="en" href="{u("/")}"><link rel="alternate" hreflang="fr" href="{u("/fr/")}">'
             f'<link rel="alternate" hreflang="pt-BR" href="{u("/pt-br/")}"><link rel="alternate" hreflang="x-default" href="{u("/")}">')
+# Google Tag Manager, after cookie consent (8 Dec 2026, Alex). Québec's Law 25 (s. 8.1) wants a
+# tracking technology off until the visitor turns it on, so every page carries a hidden banner and
+# /consent.js, which shows the banner when no choice is recorded and injects gtm.js only after
+# Accept. The choice lives in the ms_consent cookie (granted or denied, about six months); Accept
+# and Decline look alike; "Cookie settings" reopens the banner; declining after accepting deletes
+# every cookie a script can see except ms_consent. The banner names no vendor, because the
+# container may carry any analytics or advertising partner's tag: the privacy notice names them.
+# Empty GTM_ID removes the banner and the script from every page.
+GTM_ID='GTM-NQCT8BFR'
+CONSENT_COPY={
+ 'en':{'label':'Cookie settings','accept':'Accept','decline':'Decline','privacy':'Privacy notice',
+       'text':'We use cookies to understand how our site is used and to improve it. With your consent, our analytics and advertising partners may set cookies and receive information about your visit.'},
+ 'fr':{'label':'Paramètres des témoins','accept':'Accepter','decline':'Refuser','privacy':'Avis de confidentialité',
+       'text':'Nous utilisons des témoins pour comprendre comment notre site est utilisé et l’améliorer. Avec votre accord, nos partenaires d’analyse et de publicité peuvent déposer des témoins et recevoir des renseignements sur votre visite.'},
+ 'pt':{'label':'Configurações de cookies','accept':'Aceitar','decline':'Recusar','privacy':'Aviso de privacidade',
+       'text':'Usamos cookies para entender como nosso site é usado e melhorá-lo. Com o seu consentimento, nossos parceiros de análise e publicidade podem gravar cookies e receber informações sobre sua visita.'},
+}
+CONSENT_STYLE=('.ms-consent{position:fixed;left:16px;right:16px;bottom:16px;z-index:1000;max-width:40rem;margin:0 auto;'
+ 'background:#fff;color:#0e1420;border:1.5px solid #cbd5e1;border-radius:14px;padding:16px 18px;'
+ 'box-shadow:0 8px 30px rgba(15,23,42,.18);font-size:14px;line-height:1.5}'
+ '.ms-consent p{margin:0 0 12px}.ms-consent a{color:#1d4ed8;text-decoration:underline}'
+ '.ms-consent-actions{display:flex;flex-wrap:wrap;gap:10px}'
+ '.ms-consent-actions button{font:inherit;font-weight:600;padding:10px 18px;border-radius:9px;cursor:pointer;'
+ 'border:1.5px solid #0e1420;background:#fff;color:#0e1420}.ms-consent-actions button:hover{background:#f1f5f9}'
+ '.ms-consent-reset{display:block;margin:0 auto 24px;background:none;border:0;padding:4px;font:inherit;font-size:13px;'
+ 'text-decoration:underline;color:inherit;cursor:pointer;opacity:.8}')
+
+def consent(c):
+    if not GTM_ID: return ''
+    k=CONSENT_COPY[c['code']]
+    script='/consent.js?v='+sha256((PUBLIC/'consent.js').read_bytes()).hexdigest()[:12]
+    # Accept and Decline share one look: Law 25 wants refusing to be as easy as accepting.
+    return (f'<style>{CONSENT_STYLE}</style>'
+            f'<div class="ms-consent" id="ms-consent" role="region" aria-label="{k["label"]}" hidden>'
+            f'<p>{k["text"]} <a href="{c["prefix"]}privacy/">{k["privacy"]}</a></p>'
+            f'<p class="ms-consent-actions"><button type="button" data-consent="granted">{k["accept"]}</button>'
+            f'<button type="button" data-consent="denied">{k["decline"]}</button></p></div>'
+            f'<button type="button" class="ms-consent-reset" id="ms-consent-reset" data-consent="reset" hidden>{k["label"]}</button>'
+            f'<script src="{script}" data-gtm="{GTM_ID}" defer></script>')
+
+CONSENT_JS=r"""(function () {
+  var me = document.currentScript, id = me && me.getAttribute('data-gtm');
+  var box = document.getElementById('ms-consent'), reset = document.getElementById('ms-consent-reset');
+  if (!id || !box) return;
+  var NAME = 'ms_consent', loaded = false;
+  function read() {
+    var m = document.cookie.match(/(?:^|; )ms_consent=(granted|denied)(?:;|$)/);
+    return m ? m[1] : '';
+  }
+  function write(value) {
+    document.cookie = NAME + '=' + value + '; Max-Age=15552000; Path=/; SameSite=Lax' +
+      (location.protocol === 'https:' ? '; Secure' : '');
+  }
+  function load() {
+    if (loaded) return;
+    loaded = true;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtm.js?id=' + encodeURIComponent(id);
+    document.head.appendChild(s);
+  }
+  function forgetPartners() {
+    var parts = location.hostname.split('.'), domains = [''];
+    for (var i = 0; i < parts.length - 1; i++) domains.push('; Domain=.' + parts.slice(i).join('.'));
+    document.cookie.split('; ').forEach(function (pair) {
+      var name = pair.split('=')[0];
+      if (!name || name === NAME) return;
+      domains.forEach(function (d) { document.cookie = name + '=; Max-Age=0; Path=/' + d; });
+    });
+  }
+  var choice = read();
+  if (choice === 'granted') load();
+  else if (!choice) box.hidden = false;
+  reset.hidden = !choice;
+  document.addEventListener('click', function (event) {
+    var target = event.target.closest ? event.target.closest('[data-consent]') : null;
+    if (!target) return;
+    var value = target.getAttribute('data-consent');
+    if (value === 'reset') { box.hidden = false; reset.hidden = true; return; }
+    var before = read();
+    write(value);
+    box.hidden = true;
+    reset.hidden = false;
+    if (value === 'granted') load();
+    else if (before === 'granted') { forgetPartners(); location.reload(); }
+  });
+})();
+"""
+
 def shell(c,title,body,page='',index=True):
     style='/style.css?v='+sha256((PUBLIC/'style.css').read_bytes()).hexdigest()[:12]
     script='/site.js?v='+sha256((PUBLIC/'site.js').read_bytes()).hexdigest()[:12]
@@ -343,7 +434,7 @@ def shell(c,title,body,page='',index=True):
         ra_css='/research-animation.css?v='+sha256((PUBLIC/'research-animation.css').read_bytes()).hexdigest()[:12]
         ra_js='/research-animation.js?v='+sha256((PUBLIC/'research-animation.js').read_bytes()).hexdigest()[:12]
         research_assets=f'<link rel="stylesheet" href="{ra_css}"><script src="{ra_js}" defer></script>'
-    return f'''<!doctype html><html lang="{c['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} — MemorySafe Labs</title><meta name="description" content="{META[c['code']].get(page,META[c['code']][''])}">{og(c,title,page)}{seo(c,page,index and 'thanks' not in page)}<meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="{style}">{research_assets}<script src="{script}" defer></script></head><body>{header(c,page)}<main id="main">{body}</main>{footer(c,page=='')}</body></html>'''
+    return f'''<!doctype html><html lang="{c['lang']}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{title} — MemorySafe Labs</title><meta name="description" content="{META[c['code']].get(page,META[c['code']][''])}">{og(c,title,page)}{seo(c,page,index and 'thanks' not in page)}<meta name="theme-color" content="#ffffff"><link rel="icon" href="/assets/mark.svg" type="image/svg+xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="{style}">{research_assets}<script src="{script}" defer></script></head><body>{header(c,page)}<main id="main">{body}</main>{footer(c,page=='')}{consent(c)}</body></html>'''
 
 def updates_form(c):
     p=c['prefix']
@@ -565,6 +656,8 @@ n.addEventListener('click',function(e){if(e.target.closest('a'))set(false)});
 document.addEventListener('keydown',function(e){if(e.key==='Escape')set(false)});
 })();
 ''')
+
+(PUBLIC/'consent.js').write_text(CONSENT_JS)
 
 for locale,c in COPY.items():
     root=PUBLIC/c['prefix'].strip('/')
